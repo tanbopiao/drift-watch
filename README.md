@@ -1,0 +1,65 @@
+# Drift Watch
+
+Your diagnostic report is a snapshot. **Drift Watch turns it into a
+monitoring loop**: store a baseline, re-run the diagnostic on a schedule,
+and diff the new report against the baseline — what is new, what was fixed,
+what changed severity, what persists. A new HIGH finding exits non-zero, so
+a cron job can alert you the moment your deployment drifts.
+
+Works with any diagnostic report whose findings carry a stable `id` and
+`severity` — including all of our packages (environment, memory persistence,
+answer trust, cost, retrieval quality, SOP).
+
+## Quick start
+
+Requires Python 3.8+. **No dependencies** — standard library only.
+
+1. **Store the baseline** (right after the first clean-up):
+
+   ```bash
+   python drift_watch.py baseline --report /srv/agent/env_diag_reports/env_diagnostic_report.json
+   ```
+
+2. **Re-run and diff** (manually, or from cron):
+
+   ```bash
+   python drift_watch.py check \
+       --cmd "python env_diagnose.py /srv/agent" \
+       --report-dir /srv/agent/env_diag_reports
+   ```
+
+   Exit code `1` = new HIGH finding(s) — investigate. Exit code `0` = no
+   new high findings.
+
+## Scheduled monitoring (the subscription model, self-hosted)
+
+Typical crontab — re-run daily at 07:05, accept the new state only when
+there are no new high findings:
+
+```cron
+5 7 * * * cd /srv/ops && python drift_watch.py check \
+    --cmd "python env_diagnose.py /srv/agent" \
+    --report-dir /srv/agent/env_diag_reports --update \
+    || mail -s "drift alert: new high findings" you@example.com
+```
+
+`--update` accepts the new report as the baseline **only when there are no
+new HIGH findings** — an alert run never silently resets the baseline.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `baseline --report R.json [--name N]` | Store a report as the drift baseline |
+| `check --cmd "..." --report-dir D [--update]` | Re-run the tool, diff vs baseline, alert on new high |
+| `status` | List stored baselines |
+
+## Sharing
+
+Send the diff output or both reports to **195162494@qq.com** — we will help
+you interpret the drift and, if you want, take over the monitoring as a
+managed service.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
