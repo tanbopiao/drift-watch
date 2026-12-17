@@ -20,7 +20,7 @@ answer trust, cost, retrieval quality, SOP).
 # 1. 安装
 git clone https://github.com/tanbopiao/drift-watch.git && cd drift-watch
 
-# 3. 验证（从源码克隆本仓后）
+# 2. 验证（从源码克隆本仓后）
 # 见 README 快速开始
 ```
 
